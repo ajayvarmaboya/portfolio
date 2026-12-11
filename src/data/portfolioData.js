@@ -10,8 +10,8 @@ export const portfolioData = {
     name: "Boya Ajay Varma",
     shortName: "Ajay",
     role: "Backend & AI Engineer | Open-Source Contributor",
-    headline: "Building resilient backends, distributed APIs, and Agentic AI workflows with open-source rigor.",
-    subheadline: "Computer Science (AI & ML) graduate with hands-on experience orchestrating LangGraph RAG systems, Java layered architectures, and high-performance Python APIs.",
+    headline: "Building AI-native applications, reliable backends, and agentic workflows with human-in-the-loop safeguards.",
+    subheadline: "Computer Science (AI & ML) graduate building full-stack AI applications with LangGraph, Groq, FastAPI, React and TypeScript, alongside document-grounded RAG and Java/Spring Boot systems.",
     location: "Bengaluru, India",
     openToRelocate: true,
     email: "ajayvarmaboya@gmail.com",
@@ -40,6 +40,11 @@ export const portfolioData = {
     { name: "Python", category: "Language" },
     { name: "FastAPI", category: "Backend" },
     { name: "LangGraph / RAG", category: "AI / GenAI" },
+    { name: "Groq", category: "LLM Integration" },
+    { name: "React", category: "Frontend" },
+    { name: "TypeScript", category: "Language" },
+    { name: "SQLite", category: "Database" },
+    { name: "Pytest", category: "Testing" },
     { name: "PostgreSQL", category: "Database" },
     { name: "Docker", category: "DevOps" },
     { name: "Spring Boot", category: "Backend" },
@@ -47,28 +52,42 @@ export const portfolioData = {
     { name: "REST APIs", category: "Architecture" }
   ],
 
-  // 4 Core Competency Cards (Matching Figma's 4-card service grid)
+  // Core Competency Cards
   competencies: [
     {
       id: "genai",
-      title: "GenAI & Agentic RAG",
-      description: "LangGraph StateGraph orchestration, document chunking, Pinecone vector indexing, and context-grounded Q&A pipelines.",
+      title: "Agentic AI & RAG",
+      description: "LangGraph multi-round tool orchestration, Groq LLM integration, SQLite-backed conversation checkpoints, and document-grounded RAG pipelines.",
       icon: "Sparkles",
-      highlights: ["StateGraph Routing", "Pinecone & FAISS", "Sentence Transformers", "Automated Evals"]
+      highlights: ["LangGraph StateGraph", "LLM Tool Calling", "Conversation Memory", "Groq SDK", "Pinecone & FAISS", "Sentence Transformers", "Automated Evals"]
     },
     {
       id: "backend",
       title: "Backend & API Design",
-      description: "FastAPI and Java/Spring Boot microservices, Pydantic validation, layered DAO pattern, and OAuth2 authentication flows.",
+      description: "FastAPI and Java/Spring Boot services, validated REST APIs, explicit service boundaries, and OAuth 2.0 workflows.",
       icon: "Terminal",
-      highlights: ["FastAPI & Uvicorn", "Spring Boot 3", "Layered Architecture", "OAuth 2.0 Workflows"]
+      highlights: ["FastAPI & Uvicorn", "Pydantic", "Spring Boot 3", "Layered Architecture", "OAuth 2.0 Workflows"]
     },
     {
       id: "database",
       title: "Data & Storage Systems",
-      description: "Relational data modeling with PostgreSQL & MySQL, JDBC connection handling, PreparedStatement safety, and indexing.",
+      description: "Relational modeling with PostgreSQL, MySQL and SQLite, transactional inventory changes, JDBC connection handling and indexed storage.",
       icon: "Database",
-      highlights: ["PostgreSQL & MySQL", "JDBC & Connection Pools", "Vector Embeddings", "Relational Modeling"]
+      highlights: ["PostgreSQL & MySQL", "SQLite", "Transactions", "JDBC & Connection Pools", "Vector Embeddings", "Relational Modeling"]
+    },
+    {
+      id: "frontend",
+      title: "Full-Stack AI Interfaces",
+      description: "React and TypeScript shopping workspaces integrating REST APIs, interactive catalogue filters, cart state, agent traces and approval workflows.",
+      icon: "Code2",
+      highlights: ["React", "TypeScript", "Vite", "Fetch API", "Responsive UI", "API Integration"]
+    },
+    {
+      id: "reliability",
+      title: "AI Reliability & Testing",
+      description: "Human-in-the-loop checkout, read-only agent tools, expiring quotes, idempotency, concurrency checks, and bounded rate-limit recovery.",
+      icon: "ShieldCheck",
+      highlights: ["Human Approval", "Idempotency", "Optimistic Concurrency", "Provider Retries", "Pytest", "Node.js Tests"]
     },
     {
       id: "devops",
@@ -79,8 +98,26 @@ export const portfolioData = {
     }
   ],
 
-  // Featured Hero Projects (Curated top 4 for recruiters)
+  // Featured Hero Projects (Curated for recruiters)
   featuredProjects: [
+    {
+      id: "agentic-commerce-ai",
+      title: "AgenticCommerce AI — AI-Native Commerce Platform",
+      category: "Full-Stack / Agentic AI",
+      badge: "224 automated tests reported",
+      badgeColor: "emerald",
+      description: "Built a full-stack AI shopping assistant for natural-language product discovery, inventory-aware recommendations, product comparison and budget optimization. LangGraph orchestrates validated read-only commerce tools, while a separate FastAPI checkout service requires explicit human approval for simulated orders.",
+      tech: ["Python", "FastAPI", "LangGraph", "Groq SDK", "Pydantic", "SQLite", "React", "TypeScript", "Vite", "Pytest", "Node.js"],
+      github: "https://github.com/ajayvarmaboya/AgenticCommerce-AI",
+      liveDemo: null,
+      highlights: [
+        "Multi-round LangGraph agent with eight validated commerce tools and persistent conversation checkpoints",
+        "Responsive React/TypeScript workspace for catalogue, comparison, cart, orders, audit history and execution traces",
+        "Human-approved simulated checkout with expiring quotes, idempotent confirmation, concurrency checks and transactional inventory updates",
+        "Bounded rate-limit retries, structured API errors and recovery after failed cart writes",
+        "Project reports 224 automated and 41 manual acceptance tests passing locally; no real payments or public deployment"
+      ]
+    },
     {
       id: "legixo-rag",
       title: "Legixo RAG — Document-Grounded GenAI Application",

@@ -27,7 +27,7 @@ export default function Projects() {
           </h2>
         </div>
         <p className="text-xs text-neutral-400 max-w-sm">
-          Production-grade implementations with verified architecture, unit evaluations, and clean codebases.
+          Hands-on engineering projects with documented architecture, testing evidence, and implementation details.
         </p>
       </div>
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, Terminal, Database, Boxes } from 'lucide-react';
+import { Sparkles, Terminal, Database, Boxes, Code2, ShieldCheck } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
 
 const iconMap = {
@@ -7,6 +7,8 @@ const iconMap = {
   Terminal: Terminal,
   Database: Database,
   Boxes: Boxes,
+  Code2: Code2,
+  ShieldCheck: ShieldCheck,
 };
 
 export default function Competencies() {
@@ -19,11 +21,11 @@ export default function Competencies() {
           Architecting robust systems from database to agent.
         </h2>
         <p className="text-neutral-400 text-xs sm:text-sm">
-          Bridging production backend engineering with modern generative AI capabilities.
+          Bridging backend engineering, full-stack interfaces, and reliable generative AI workflows.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {competencies.map((comp) => {
           const IconComponent = iconMap[comp.icon] || Terminal;
           return (

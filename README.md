@@ -14,7 +14,7 @@ Bengaluru, India 🇮🇳 • Open to Global & Remote Opportunities
 
 ## 🚀 About Me
 
-- 🔭 **Focus:** Building robust backend microservices, document-grounded Agentic RAG workflows, and developer automation tools.
+- 🔭 **Focus:** Building AI-native full-stack applications, reliable backend services, document-grounded agentic RAG, and developer automation tools.
 - 🤝 **Open Source:** Contributing to open-source agentic tools such as [OpenWork](https://github.com/ajayvarmaboya) and building developer utilities such as [LeetCode Sync](https://github.com/ajayvarmaboya).
 - 🎓 **Education:** B.Tech in Computer Science & Engineering (AI & ML), Sri Venkateswara Engineering College — 8.2 CGPA.
 - 🏆 **Honors:** NPTEL certification in Cloud, Edge, IoT & ML — **Top 5% nationally**.
@@ -26,18 +26,30 @@ Bengaluru, India 🇮🇳 • Open to Global & Remote Opportunities
 
 | Domain | Technologies |
 | :--- | :--- |
-| **Languages** | Java (17/21), Python (3.11+), JavaScript (ES6+), SQL |
+| **Languages** | Java (17/21), Python (3.11+), JavaScript (ES6+), TypeScript, SQL |
 | **Backend & APIs** | FastAPI, Spring Boot 3, REST APIs, Pydantic, JDBC, Uvicorn, OAuth 2.0 |
-| **AI & Vector Databases** | LangGraph (StateGraph), LangChain, Pinecone, FAISS, Sentence Transformers, Groq LLM |
-| **Databases** | PostgreSQL, MySQL, Relational Modeling, Schema Optimization |
+| **AI & Vector Databases** | LangGraph (StateGraph), LangChain, Pinecone, FAISS, Sentence Transformers, Groq LLM, LLM Tool Calling, Conversation Checkpoints |
+| **Frontend** | React, TypeScript, Vite, Fetch API, Responsive UI |
+| **Databases** | PostgreSQL, MySQL, SQLite, Relational Modeling, Transactions, Schema Optimization |
 | **DevOps & Tools** | Docker, Docker Compose, Git, GitHub Actions (CI/CD), Linux/Bash, Maven |
-| **Testing & Quality** | Pytest, JUnit 5, Automated Evaluation Harnesses |
+| **Testing & Quality** | Pytest, Node.js Test Runner, JUnit 5, Automated Evaluation Harnesses, HTTP Integration Testing |
 
 ---
 
 ## 📌 Featured Repositories
 
-### 1. Legixo RAG — Document-Grounded GenAI Pipeline
+### 1. AgenticCommerce AI — AI-Native Commerce Platform
+
+**Tech:** Python • FastAPI • LangGraph • Groq • SQLite • React • TypeScript • Pydantic
+
+- Built a full-stack conversational shopping assistant with eight validated read-only commerce tools, inventory-aware recommendations and persistent conversation checkpoints.
+- Implemented human-approved simulated checkout with expiring quotes, concurrency checks, idempotent confirmation and transactional stock updates.
+- Created a responsive shopping workspace with product comparison, cart, order history, audit events and actual agent execution traces.
+- Project documentation reports 224 automated and 41 manual acceptance tests passing locally. This is a local prototype, with no real payments or public deployment.
+
+**Repository:** [AgenticCommerce-AI](https://github.com/ajayvarmaboya/AgenticCommerce-AI)
+
+### 2. Legixo RAG — Document-Grounded GenAI Pipeline
 
 
 
@@ -49,7 +61,7 @@ Bengaluru, India 🇮🇳 • Open to Global & Remote Opportunities
 
 **Repository:** [https://github.com/ajayvarmaboya/legixo-rag](https://github.com/ajayvarmaboya)
 
-### 2. LeetCode GitHub Sync — Developer Workflow Automation
+### 3. LeetCode GitHub Sync — Developer Workflow Automation
 
 **Tech:** Java • Spring Boot 3 • JavaScript • Chrome Manifest V3 • GitHub REST API • OAuth 2.0
 
@@ -58,7 +70,7 @@ Bengaluru, India 🇮🇳 • Open to Global & Remote Opportunities
 
 **Repository:** [https://github.com/ajayvarmaboya/leetcode-github-sync](https://github.com/ajayvarmaboya)
 
-### 3. OpenWork Contribution — Open-Source Agentic AI
+### 4. OpenWork Contribution — Open-Source Agentic AI
 
 **Tech:** Open Source • Python • Docker • Git Collaboration
 
