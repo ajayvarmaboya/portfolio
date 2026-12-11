@@ -1,0 +1,72 @@
+name: Refresh GitHub statistics cards
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/github-stats.yml'
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-github-stats
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Generate public GitHub stats card
+        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2
+        with:
+          card: stats
+          options: username=ajayvarmaboya&show_icons=true&theme=radical&hide_border=true
+          path: docs/github-stats/stats.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fail_on_error: true
+
+      - name: Generate top languages card
+        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2
+        with:
+          card: top-langs
+          options: username=ajayvarmaboya&layout=compact&theme=radical&hide_border=true&langs_count=6
+          path: docs/github-stats/top-langs.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fail_on_error: true
+
+      - name: Update README card references and commit
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          for path in ("docs/github-stats/stats.svg", "docs/github-stats/top-langs.svg"):
+              root = ET.parse(path).getroot()
+              assert root.tag.endswith("svg"), f"Invalid SVG: {path}"
+          path = Path("README.md")
+          text = path.read_text()
+          start = "<!-- github-stats:start -->"
+          end = "<!-- github-stats:end -->"
+          assert text.count(start) == text.count(end) == 1
+          cards = """<p align="center">
+            <img src="docs/github-stats/stats.svg" alt="Ajay's public GitHub statistics" width="48%" />
+            <img src="docs/github-stats/top-langs.svg" alt="Most-used programming languages in public repositories" width="48%" />
+          </p>"""
+          before, rest = text.split(start, 1)
+          _, after = rest.split(end, 1)
+          path.write_text(before + start + "\n" + cards + "\n" + end + after)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md docs/github-stats/*.svg
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "docs: refresh GitHub statistics cards"
+          git pull --rebase origin main
+          git push origin HEAD:main

@@ -83,18 +83,15 @@ Bengaluru, India 🇮🇳 • Open to Global & Remote Opportunities
 
 ## 📊 GitHub & Problem-Solving Activity
 
-<p align="center">
-  <img
-    src="https://github-readme-stats.vercel.app/api?username=ajayvarmaboya&show_icons=true&theme=radical&hide_border=true&count_private=true"
-    alt="Ajay's GitHub statistics"
-    width="48%"
-  />
-  <img
-    src="https://github-readme-stats.vercel.app/api/top-langs/?username=ajayvarmaboya&layout=compact&theme=radical&hide_border=true"
-    alt="Most-used programming languages"
-    width="48%"
-  />
-</p>
+<!-- github-stats:start -->
+[View GitHub contributions](https://github.com/ajayvarmaboya) · [Browse public repositories](https://github.com/ajayvarmaboya?tab=repositories)
+
+Statistics cards will appear here after the first successful automated refresh.
+<!-- github-stats:end -->
+
+[LeetCode profile](https://leetcode.com/u/ajayvarmab/) · [NeetCode solutions](https://github.com/ajayvarmaboya/neetcode-submissions)
+
+_Cards are refreshed daily using public GitHub data. Private repository contributions are not included._
 
 ---
 
