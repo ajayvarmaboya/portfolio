@@ -84,9 +84,10 @@ Bengaluru, India 🇮🇳 • Open to Global & Remote Opportunities
 ## 📊 GitHub & Problem-Solving Activity
 
 <!-- github-stats:start -->
-[View GitHub contributions](https://github.com/ajayvarmaboya) · [Browse public repositories](https://github.com/ajayvarmaboya?tab=repositories)
-
-Statistics cards will appear here after the first successful automated refresh.
+<p align="center">
+  <img src="docs/github-stats/stats.svg" alt="Ajay's public GitHub statistics" width="48%" />
+  <img src="docs/github-stats/top-langs.svg" alt="Most-used programming languages in public repositories" width="48%" />
+</p>
 <!-- github-stats:end -->
 
 [LeetCode profile](https://leetcode.com/u/ajayvarmab/) · [NeetCode solutions](https://github.com/ajayvarmaboya/neetcode-submissions)
