@@ -7,6 +7,40 @@ export default function LeetCodeStrip() {
 
   return (
     <section className="max-w-5xl mx-auto px-6 py-12 space-y-4">
+      {/* Repository-hosted GitHub statistics */}
+      <section id="activity" className="card-border rounded-xl p-6 sm:p-8" aria-labelledby="github-activity-heading">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+          <div>
+            <span className="text-xs font-mono uppercase tracking-wider text-neutral-500">Development Activity</span>
+            <h2 id="github-activity-heading" className="text-xl font-semibold text-neutral-100 mt-1">
+              GitHub &amp; Problem-Solving Activity
+            </h2>
+            <p className="text-xs text-neutral-400 mt-1">
+              Public contribution statistics and repository languages, refreshed daily by GitHub Actions.
+            </p>
+          </div>
+          <a href={personal.github} target="_blank" rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-xs font-mono text-neutral-300 hover:text-white">
+            View GitHub <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="min-w-0 flex items-center justify-center rounded-lg border border-neutral-800 bg-[#141321] p-3">
+            <img src={`${import.meta.env.BASE_URL}github-stats/stats.svg`}
+              alt="Ajay's public GitHub statistics: stars, commits, pull requests, issues and contributions"
+              className="block w-full max-w-[467px] h-auto" loading="lazy" />
+          </div>
+          <div className="min-w-0 flex items-center justify-center rounded-lg border border-neutral-800 bg-[#141321] p-3">
+            <img src={`${import.meta.env.BASE_URL}github-stats/top-langs.svg`}
+              alt="Ajay's most-used programming languages in public repositories"
+              className="block w-full max-w-[350px] h-auto" loading="lazy" />
+          </div>
+        </div>
+        <p className="text-[11px] text-neutral-500 mt-3">
+          Public GitHub data only. Language distribution reflects repository code, not proficiency.
+        </p>
+      </section>
+
       {/* DSA & LeetCode Box */}
       <div className="card-border rounded-xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="flex items-center gap-4">

@@ -1,369 +1,188 @@
-import os
+"""Generate matching one-page DOCX and PDF portfolio resumes."""
+from pathlib import Path
+from shutil import copyfile
+from xml.sax.saxutils import escape
 from docx import Document
 from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib import colors
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, HRFlowable
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.platypus import SimpleDocTemplate, Paragraph
 
-def create_docx(filename):
+NAME = "BOYA AJAY VARMA"
+ROLE = "Backend & AI Engineer"
+CONTACT = "Bengaluru, India; +91 9010413027; ajayvarmaboya@gmail.com"
+LINKS = [
+    ("GitHub", "https://github.com/ajayvarmaboya"),
+    ("Portfolio", "https://portfolio-beta-gules-83.vercel.app/"),
+    ("LinkedIn", "https://www.linkedin.com/in/ajay-b-a099b2447/"),
+]
+SUMMARY = (
+    "Computer Science (AI & ML) graduate building Python/FastAPI backends and agentic AI applications. "
+    "Hands-on experience with LangGraph tool calling, retrieval-augmented generation (RAG), transactional checkout, REST API integration, "
+    "and automated testing; also experienced with Java/Spring Boot and React/TypeScript."
+)
+SKILLS = [
+    ("Languages", "Python, Java, SQL, JavaScript, TypeScript"),
+    ("AI & GenAI", "LangGraph, LLM tool calling, Groq, RAG, Pinecone, Sentence Transformers, conversation checkpoints"),
+    ("Backend & Data", "FastAPI, Pydantic, Spring Boot, REST APIs, SQLite, PostgreSQL, MySQL, JDBC, OAuth 2.0, PKCE"),
+    ("Frontend", "React, Next.js, Tailwind CSS, Zustand, Vite"),
+    ("Reliability & Testing", "Human-in-the-loop, idempotency, concurrency, API error handling, pytest, Node.js tests, Playwright"),
+    ("DevOps & Fundamentals", "Git, GitHub, Docker, Docker Compose, GitHub Actions, Vercel, DSA, OOP"),
+]
+PROJECTS = [
+    ("AgenticCommerce AI — AI-Native Commerce Platform", "https://github.com/ajayvarmaboya/AgenticCommerce-AI",
+     "Python, FastAPI, LangGraph, Groq, SQLite, React, TypeScript",
+     [
+         "Orchestrated eight validated read-only commerce tools for natural-language product discovery, budget-aware recommendations and persistent conversation context.",
+         "Separated simulated order writes into a human-approved checkout API with expiring quotes, idempotency, optimistic concurrency and transactional inventory updates.",
+         "Implemented provider rate-limit recovery, API error handling, order/audit views and agent traces; project reports 224 automated and 41 manual tests passing locally.",
+     ]),
+    ("Legixo RAG — Document-Grounded Question Answering", "https://github.com/ajayvarmaboya/legixo-rag",
+     "Python, FastAPI, LangGraph, Groq, Pinecone, Sentence Transformers",
+     [
+         "Built document ingestion, semantic retrieval, conditional relevance routing, source citations and grounded answers; passed all 12 reported evaluation scenarios.",
+     ]),
+    ("LeetCode GitHub Sync — Developer Automation", "https://github.com/ajayvarmaboya/leetcode-github-sync",
+     "Java, Spring Boot, JavaScript, Chrome Manifest V3, GitHub REST API",
+     [
+         "Built an extension and OAuth/PKCE token-exchange backend to detect accepted submissions, extract Monaco editor code and synchronize solutions to GitHub with duplicate and failure handling.",
+     ]),
+    ("Whatbytes — E-commerce Frontend Assessment", "https://github.com/ajayvarmaboya/whatbytes-assignment",
+     "Next.js, TypeScript, Tailwind CSS, Zustand, Playwright",
+     [
+         "Built and deployed a responsive storefront with URL-synchronized filters, dynamic product routes and persistent cart; verified core user flows with browser tests.",
+     ]),
+]
+INTERNSHIPS = [
+    ("Web Developer Intern, Coding Raja", "Mar–Apr 2024", "Developed web interfaces using HTML, CSS and JavaScript."),
+    ("Web Developer Intern, Interpe", "Mar–Apr 2023", "Collaborated on responsive interfaces and HTML layouts for UGC papers."),
+]
+OSS = "OpenWork: merged documentation PR #327 clarifying Host mode and correcting README content."
+EDUCATION = "B.Tech, Computer Science & Engineering (AI & ML), 2025 — Sri Venkateswara Engineering College, Tirupati; CGPA: 8.2/10."
+CERTS = "NPTEL Foundation of Cloud, IoT, Edge & ML (92%); freeCodeCamp Responsive Web Design; AICTE Web Developer."
+
+def hyperlink(p, label, url):
+    part = p.part
+    rid = part.relate_to(url, RT.HYPERLINK, is_external=True)
+    link = OxmlElement("w:hyperlink")
+    link.set(qn("r:id"), rid)
+    run = OxmlElement("w:r")
+    props = OxmlElement("w:rPr")
+    color = OxmlElement("w:color"); color.set(qn("w:val"), "225C82"); props.append(color)
+    underline = OxmlElement("w:u"); underline.set(qn("w:val"), "single"); props.append(underline)
+    run.append(props)
+    t = OxmlElement("w:t"); t.text = label; run.append(t)
+    link.append(run); p._p.append(link)
+
+def create_docx(path):
     doc = Document()
-    
-    # Page setup - 0.5 in margins for clean single-page layout
-    for section in doc.sections:
-        section.top_margin = Inches(0.5)
-        section.bottom_margin = Inches(0.5)
-        section.left_margin = Inches(0.55)
-        section.right_margin = Inches(0.55)
-        
-    normal_style = doc.styles['Normal']
-    normal_style.font.name = 'Calibri'
-    normal_style.font.size = Pt(10)
-    normal_style.font.color.rgb = RGBColor(30, 30, 30)
-
-    def add_header(title):
+    sec = doc.sections[0]
+    sec.page_width, sec.page_height = Inches(8.5), Inches(11)
+    sec.top_margin = sec.bottom_margin = Inches(.42)
+    sec.left_margin = sec.right_margin = Inches(.55)
+    normal = doc.styles["Normal"]
+    normal.font.name = "Calibri"
+    normal.font.size = Pt(10.5)
+    normal.font.color.rgb = RGBColor.from_string("1E293B")
+    normal.paragraph_format.space_after = Pt(0)
+    normal.paragraph_format.line_spacing = 1.06
+    # Reuse semantic Word heading styles without their large defaults.
+    heading = doc.styles["Heading 1"]
+    heading.font.name = "Calibri"; heading.font.size = Pt(10.5)
+    heading.font.bold = True; heading.font.color.rgb = RGBColor.from_string("0F172A")
+    heading.paragraph_format.space_before = Pt(5)
+    heading.paragraph_format.space_after = Pt(2)
+    heading.paragraph_format.keep_with_next = True
+    def para(txt="", bold=False, size=None, before=0, after=0, center=False):
         p = doc.add_paragraph()
-        p.paragraph_format.space_before = Pt(8)
-        p.paragraph_format.space_after = Pt(2)
-        run = p.add_run(title.upper())
-        run.bold = True
-        run.font.size = Pt(10.5)
-        run.font.color.rgb = RGBColor(15, 23, 42)
-        # bottom border or line
-        p_border = doc.add_paragraph()
-        p_border.paragraph_format.space_before = Pt(0)
-        p_border.paragraph_format.space_after = Pt(4)
-        run_line = p_border.add_run("―" * 68)
-        run_line.font.size = Pt(5)
-        run_line.font.color.rgb = RGBColor(148, 163, 184)
+        p.paragraph_format.space_before = Pt(before)
+        p.paragraph_format.space_after = Pt(after)
+        if center: p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        if txt:
+            r=p.add_run(txt); r.bold=bold
+            if size: r.font.size=Pt(size)
+        return p
+    def section(title):
+        doc.add_heading(title.upper(), level=1)
+    def bullet(text):
+        p=para("• "+text, size=10, after=1)
+        p.paragraph_format.left_indent=Inches(.12)
+        p.paragraph_format.first_line_indent=Inches(-.12)
+        return p
+    para(NAME, True, 18, center=True)
+    para(ROLE, True, 11, after=1, center=True)
+    para(CONTACT, size=9, center=True)
+    p=para(center=True, after=3)
+    p.paragraph_format.line_spacing=1.0
+    for i,(label,url) in enumerate(LINKS):
+        if i: p.add_run("  /  ")
+        hyperlink(p,label,url)
+    section("Professional Summary"); para(SUMMARY, size=10)
+    section("Technical Skills")
+    for label, value in SKILLS:
+        p=para(size=10,after=1)
+        p.add_run(label+": ").bold=True; p.add_run(value)
+    section("Selected Projects")
+    for title,url,stack,bullets in PROJECTS:
+        p=para(title+"  ",True,10,before=3,after=0)
+        hyperlink(p,"GitHub",url)
+        if "Whatbytes" in title:
+            p.add_run("  /  "); hyperlink(p,"Live demo","https://whatbytes-assignment-dusky.vercel.app/")
+        p.paragraph_format.keep_with_next=True
+        p=para(stack,size=9); p.runs[0].italic=True; p.paragraph_format.keep_with_next=True
+        for text in bullets: bullet(text)
+    section("Internship Experience")
+    for title,date,desc in INTERNSHIPS:
+        p=para(size=10,after=1)
+        p.add_run(title+" ("+date+"): ").bold=True; p.add_run(desc)
+    section("Open-Source Contribution"); para(OSS,size=10)
+    section("Education & Certifications"); para(EDUCATION,size=10,after=1); para(CERTS,size=10)
+    doc.core_properties.title=NAME+" — "+ROLE
+    doc.core_properties.author="Boya Ajay Varma"
+    doc.save(path)
 
-    # Name and Title
-    p_name = doc.add_paragraph()
-    p_name.paragraph_format.space_before = Pt(0)
-    p_name.paragraph_format.space_after = Pt(2)
-    p_name.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r_name = p_name.add_run("BOYA AJAY VARMA")
-    r_name.bold = True
-    r_name.font.size = Pt(18)
-    r_name.font.color.rgb = RGBColor(15, 23, 42)
-
-    # Contact line
-    p_contact = doc.add_paragraph()
-    p_contact.paragraph_format.space_after = Pt(4)
-    p_contact.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_contact.paragraph_format.line_spacing = 1.15
-    run_contact = p_contact.add_run(
-        "Bengaluru, India (Open to Relocate)  |  +91 9010413027  |  ajayvarmaboya@gmail.com\n" | Linkdein:https://www.linkedin.com/in/ajay-b-a099b2447/"
-        "GitHub: github.com/ajayvarmaboya  |  LeetCode: leetcode.com/u/ajayvarmab  |  Portfolio: ajayvarmaboya.github.io/portfolio"
-    )
-    run_contact.font.size = Pt(9)
-    run_contact.font.color.rgb = RGBColor(71, 85, 105)
-
-    # Target Headline
-    p_head = doc.add_paragraph()
-    p_head.paragraph_format.space_after = Pt(5)
-    p_head.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r_head = p_head.add_run("Backend & AI Engineer  |  Open-Source Contributor  |  Python, Java, FastAPI & LangGraph")
-    r_head.bold = True
-    r_head.font.size = Pt(10)
-    r_head.font.color.rgb = RGBColor(30, 41, 59)
-
-    # Professional Summary
-    add_header("Professional Summary")
-    p_sum = doc.add_paragraph()
-    p_sum.paragraph_format.space_after = Pt(4)
-    p_sum.paragraph_format.line_spacing = 1.14
-    p_sum.add_run(
-        "Computer Science (AI & ML) graduate and open-source contributor specializing in scalable backend engineering and document-grounded GenAI architectures. "
-        "Experienced in developing modular, containerized REST APIs with FastAPI and Spring Boot, orchestrating stateful LangGraph RAG workflows, "
-        "and building developer automation tools. Strong Git/GitHub fluency (PR workflows, code reviews, issue triage), reproducible Docker environments, "
-        "and disciplined algorithmic problem solving in Java and Python."
-    )
-
-    # Technical Skills
-    add_header("Technical Skills")
-    skills = [
-        ("Programming Languages", "Java (17/21), Python, JavaScript, SQL"),
-        ("Backend & APIs", "FastAPI, Spring Boot 3, RESTful APIs, JDBC, Pydantic, Uvicorn, OAuth 2.0, Maven"),
-        ("AI & Vector Systems", "LangGraph (StateGraph), LangChain, Pinecone, FAISS, Sentence Transformers, RAG Pipelines"),
-        ("Open Source & DevOps", "Git & GitHub (PRs, Code Reviews, Actions), Docker, Docker Compose, Linux, Pytest, JUnit"),
-        ("Databases & Architecture", "PostgreSQL, MySQL, Schema Design, Relational Modeling, Layered DAO Pattern, Indexing"),
-        ("Core Engineering", "Data Structures & Algorithms (DSA), OOP, Error Handling, API Contract Design, Clean Code")
-    ]
-    for cat, items in skills:
-        p_sk = doc.add_paragraph()
-        p_sk.paragraph_format.space_after = Pt(2)
-        p_sk.paragraph_format.line_spacing = 1.08
-        r_c = p_sk.add_run(f"• {cat}: ")
-        r_c.bold = True
-        r_c.font.size = Pt(9.5)
-        r_i = p_sk.add_run(items)
-        r_i.font.size = Pt(9.5)
-
-    # Selected Projects
-    add_header("Selected Projects & Open-Source Contributions")
-    projects = [
-        (
-            "Legixo RAG — Document-Grounded GenAI Pipeline (Primary Code Sample)",
-            "Python, FastAPI, LangGraph, Pinecone, Groq LLM, Sentence Transformers, Pydantic, Docker",
-            [
-                "Architected an asynchronous document QA pipeline using LangGraph StateGraph, orchestrating conditional routing between retrieval relevance validation, source attribution, and response synthesis.",
-                "Integrated Pinecone vector database with Sentence Transformers for semantic chunk retrieval; verified 12/12 automated evaluation test scenarios for hallucination reduction on out-of-domain queries.",
-                "Containerized service using Docker and exposed high-throughput REST endpoints via FastAPI with strict Pydantic schemas, comprehensive error handling, and modular test coverage."
-            ]
-        ),
-        (
-            "LeetCode GitHub Sync — Open-Source Developer Automation Tool",
-            "Java, Spring Boot 3, JavaScript, Chrome Manifest V3, GitHub REST API, OAuth 2.0, Maven",
-            [
-                "Engineered an automated browser extension and backend microservice that detects accepted submissions and commits structured solution files directly to user GitHub repositories via GitHub REST API.",
-                "Implemented secure GitHub OAuth 2.0 token exchange through a Spring Boot service, integrating Monaco editor DOM extraction, UTF-8 Base64 encoding, and sync retry mechanisms.",
-                "Built validation logic to eliminate duplicate commits, handle wrong-answer edge cases, and log granular sync diagnostics, automating daily developer workflows."
-            ]
-        ),
-        (
-            "OpenWork — Open-Source Agentic AI Desktop Application",
-            "Open Source, Python, Docker, Git/GitHub, Linux, Agentic Workflows",
-            [
-                "Active contributor to an open-source desktop application powering guided agentic workflows, collaborating with maintainers on issue triage, PR reviews, and code contributions.",
-                "Configured and validated multi-container Docker environments to safely sandbox local autonomous agents and verify end-to-end integration test runs."
-            ]
-        ),
-        (
-            "JobPrep OS & StockFlow — Layered Backend & Database System",
-            "Java 17, Spring Boot 3, PostgreSQL, Docker Compose, Maven, Relational Modeling",
-            [
-                "Designed relational database schemas with indexed PostgreSQL tables to support interview preparation tracking and order/inventory management workflows.",
-                "Implemented presentation, service, and DAO layers with constructor dependency injection, PreparedStatement SQL injection defense, and custom exception handling.",
-                "Containerized application and database services via Docker Compose for reproducible local setup across development and testing environments."
-            ]
-        )
-    ]
-
-    for p_title, p_tech, bullets in projects:
-        p_proj = doc.add_paragraph()
-        p_proj.paragraph_format.space_before = Pt(4)
-        p_proj.paragraph_format.space_after = Pt(1)
-        r_pt = p_proj.add_run(p_title)
-        r_pt.bold = True
-        r_pt.font.size = Pt(10)
-        
-        p_tc = doc.add_paragraph()
-        p_tc.paragraph_format.space_after = Pt(2)
-        r_tch = p_tc.add_run(f"Technologies: {p_tech}")
-        r_tch.font.size = Pt(8.5)
-        r_tch.italic = True
-        r_tch.font.color.rgb = RGBColor(100, 116, 139)
-
-        for b in bullets:
-            p_b = doc.add_paragraph()
-            p_b.paragraph_format.space_after = Pt(2)
-            p_b.paragraph_format.left_indent = Inches(0.2)
-            p_b.paragraph_format.line_spacing = 1.12
-            r_dot = p_b.add_run("• ")
-            r_dot.bold = True
-            r_txt = p_b.add_run(b)
-            r_txt.font.size = Pt(9)
-
-    # Education
-    add_header("Education")
-    p_edu = doc.add_paragraph()
-    p_edu.paragraph_format.space_after = Pt(1)
-    r_deg = p_edu.add_run("Bachelor of Technology (B.Tech) in Computer Science & Engineering (AI & ML)")
-    r_deg.bold = True
-    r_deg.font.size = Pt(9.5)
-    
-    p_inst = doc.add_paragraph()
-    p_inst.paragraph_format.space_after = Pt(4)
-    r_inst = p_inst.add_run("Sri Venkateswara Engineering College, Tirupati, India  |  Graduation: 2025  |  CGPA: 8.2 / 10")
-    r_inst.font.size = Pt(9)
-    r_inst.font.color.rgb = RGBColor(71, 85, 105)
-
-    # Certifications & Honors
-    add_header("Certifications & Key Honors")
-    p_cert = doc.add_paragraph()
-    p_cert.paragraph_format.space_after = Pt(2)
-    p_cert.paragraph_format.left_indent = Inches(0.2)
-    p_cert.add_run("• NPTEL National Certification: Fundamentals of Cloud, Edge, IoT & ML — Top 5% National Rank").font.size = Pt(9)
-
-    p_dsa = doc.add_paragraph()
-    p_dsa.paragraph_format.space_after = Pt(2)
-    p_dsa.paragraph_format.left_indent = Inches(0.2)
-    p_dsa.add_run("• Algorithmic Practice: Active problem-solving in Java & Python with structured solutions in neetcode-submissions repository.").font.size = Pt(9)
-
-    doc.save(filename)
-    print(f"DOCX created: {filename}")
-
-
-def create_pdf(filename):
-    doc = SimpleDocTemplate(
-        filename,
-        pagesize=letter,
-        leftMargin=36,
-        rightMargin=36,
-        topMargin=32,
-        bottomMargin=32
-    )
-
-    styles = getSampleStyleSheet()
-
-    # Custom styles
-    title_style = ParagraphStyle(
-        'DocTitle',
-        fontName='Helvetica-Bold',
-        fontSize=16,
-        leading=18,
-        textColor=colors.HexColor('#0f172a'),
-        alignment=1
-    )
-    contact_style = ParagraphStyle(
-        'Contact',
-        fontName='Helvetica',
-        fontSize=8.5,
-        leading=11,
-        textColor=colors.HexColor('#475569'),
-        alignment=1
-    )
-    headline_style = ParagraphStyle(
-        'Headline',
-        fontName='Helvetica-Bold',
-        fontSize=9.5,
-        leading=12,
-        textColor=colors.HexColor('#1e293b'),
-        alignment=1,
-        spaceAfter=4
-    )
-    heading_style = ParagraphStyle(
-        'Heading',
-        fontName='Helvetica-Bold',
-        fontSize=9.5,
-        leading=11,
-        textColor=colors.HexColor('#0f172a'),
-        spaceBefore=5,
-        spaceAfter=2
-    )
-    body_style = ParagraphStyle(
-        'Body',
-        fontName='Helvetica',
-        fontSize=8.5,
-        leading=10.8,
-        textColor=colors.HexColor('#1e293b'),
-        spaceAfter=3
-    )
-    bullet_style = ParagraphStyle(
-        'Bullet',
-        fontName='Helvetica',
-        fontSize=8.3,
-        leading=10.5,
-        textColor=colors.HexColor('#1e293b'),
-        leftIndent=12,
-        spaceAfter=2
-    )
-    tech_style = ParagraphStyle(
-        'Tech',
-        fontName='Helvetica-Oblique',
-        fontSize=7.8,
-        leading=9.5,
-        textColor=colors.HexColor('#64748b'),
-        spaceAfter=2
-    )
-
-    story = []
-
-    # Header
-    story.append(Paragraph("BOYA AJAY VARMA", title_style))
-    story.append(Spacer(1, 2))
-    story.append(Paragraph(
-        "Bengaluru, India (Open to Relocate) &nbsp;|&nbsp; +91 9010413027 &nbsp;|&nbsp; ajayvarmaboya@gmail.com<br/>"
-        "GitHub: github.com/ajayvarmaboya &nbsp;|&nbsp; LeetCode: leetcode.com/u/ajayvarmab &nbsp;|&nbsp; Portfolio: ajayvarmaboya.github.io/portfolio",
-        contact_style
-    ))
-    story.append(Spacer(1, 3))
-    story.append(Paragraph("Backend & AI Engineer &nbsp;|&nbsp; Open-Source Contributor &nbsp;|&nbsp; Python, Java, FastAPI & LangGraph", headline_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#cbd5e1'), spaceBefore=2, spaceAfter=3))
-
-    # Summary
-    story.append(Paragraph("PROFESSIONAL SUMMARY", heading_style))
-    story.append(Paragraph(
-        "Computer Science (AI & ML) graduate and open-source contributor specializing in scalable backend engineering and document-grounded GenAI architectures. "
-        "Experienced in developing modular, containerized REST APIs with FastAPI and Spring Boot, orchestrating stateful LangGraph RAG workflows, "
-        "and building developer automation tools. Strong Git/GitHub fluency (PR workflows, code reviews, issue triage), reproducible Docker environments, "
-        "and disciplined algorithmic problem solving in Java and Python.",
-        body_style
-    ))
-    story.append(HRFlowable(width="100%", thickness=0.5, color=colors.HexColor('#e2e8f0'), spaceBefore=2, spaceAfter=2))
-
-    # Skills
-    story.append(Paragraph("TECHNICAL SKILLS", heading_style))
-    skills = [
-        "<b>Programming Languages:</b> Java (17/21), Python, JavaScript, SQL",
-        "<b>Backend & APIs:</b> FastAPI, Spring Boot 3, RESTful APIs, JDBC, Pydantic, Uvicorn, OAuth 2.0, Maven",
-        "<b>AI & Vector Systems:</b> LangGraph (StateGraph), LangChain, Pinecone, FAISS, Sentence Transformers, RAG Pipelines",
-        "<b>Open Source & DevOps:</b> Git & GitHub (PRs, Code Reviews, Actions), Docker, Docker Compose, Linux, Pytest, JUnit",
-        "<b>Databases & Architecture:</b> PostgreSQL, MySQL, Schema Design, Relational Modeling, Layered DAO Pattern, Indexing",
-        "<b>Core Engineering:</b> Data Structures & Algorithms (DSA), OOP, Error Handling, API Contract Design, Clean Code"
-    ]
-    for s in skills:
-        story.append(Paragraph(f"• {s}", bullet_style))
-    story.append(HRFlowable(width="100%", thickness=0.5, color=colors.HexColor('#e2e8f0'), spaceBefore=2, spaceAfter=2))
-
-    # Projects
-    story.append(Paragraph("SELECTED PROJECTS & OPEN-SOURCE CONTRIBUTIONS", heading_style))
-    
-    # Project 1
-    story.append(Paragraph("<b>Legixo RAG — Document-Grounded GenAI Pipeline (Primary Code Sample)</b>", body_style))
-    story.append(Paragraph("Technologies: Python, FastAPI, LangGraph, Pinecone, Groq LLM, Sentence Transformers, Pydantic, Docker", tech_style))
-    story.append(Paragraph("• Architected an asynchronous document QA pipeline using LangGraph StateGraph, orchestrating conditional routing between retrieval relevance validation, source attribution, and response synthesis.", bullet_style))
-    story.append(Paragraph("• Integrated Pinecone vector database with Sentence Transformers for semantic chunk retrieval; verified 12/12 automated evaluation test scenarios for hallucination reduction on out-of-domain queries.", bullet_style))
-    story.append(Paragraph("• Containerized service using Docker and exposed high-throughput REST endpoints via FastAPI with strict Pydantic schemas, comprehensive error handling, and modular test coverage.", bullet_style))
-    story.append(Spacer(1, 1.5))
-
-    # Project 2
-    story.append(Paragraph("<b>LeetCode GitHub Sync — Open-Source Developer Automation Tool</b>", body_style))
-    story.append(Paragraph("Technologies: Java, Spring Boot 3, JavaScript, Chrome Manifest V3, GitHub REST API, OAuth 2.0, Maven", tech_style))
-    story.append(Paragraph("• Engineered an automated browser extension and backend microservice that detects accepted submissions and commits structured solution files directly to user GitHub repositories via GitHub REST API.", bullet_style))
-    story.append(Paragraph("• Implemented secure GitHub OAuth 2.0 token exchange through a Spring Boot service, integrating Monaco editor DOM extraction, UTF-8 Base64 encoding, and sync retry mechanisms.", bullet_style))
-    story.append(Paragraph("• Built validation logic to eliminate duplicate commits, handle wrong-answer edge cases, and log granular sync diagnostics, automating daily developer workflows.", bullet_style))
-    story.append(Spacer(1, 1.5))
-
-    # Project 3
-    story.append(Paragraph("<b>OpenWork — Open-Source Agentic AI Desktop Application</b>", body_style))
-    story.append(Paragraph("Technologies: Open Source, Python, Docker, Git/GitHub, Linux, Agentic Workflows", tech_style))
-    story.append(Paragraph("• Active contributor to an open-source desktop application powering guided agentic workflows, collaborating with maintainers on issue triage, PR reviews, and code contributions.", bullet_style))
-    story.append(Paragraph("• Configured and validated multi-container Docker environments to safely sandbox local autonomous agents and verify end-to-end integration test runs.", bullet_style))
-    story.append(Spacer(1, 1.5))
-
-    # Project 4
-    story.append(Paragraph("<b>JobPrep OS & StockFlow — Layered Backend & Database System</b>", body_style))
-    story.append(Paragraph("Technologies: Java 17, Spring Boot 3, PostgreSQL, Docker Compose, Maven, Relational Modeling", tech_style))
-    story.append(Paragraph("• Designed relational database schemas with indexed PostgreSQL tables to support interview preparation tracking and order/inventory management workflows.", bullet_style))
-    story.append(Paragraph("• Implemented presentation, service, and DAO layers with constructor dependency injection, PreparedStatement SQL injection defense, and custom exception handling.", bullet_style))
-    story.append(Paragraph("• Containerized application and database services via Docker Compose for reproducible local setup across development and testing environments.", bullet_style))
-    story.append(HRFlowable(width="100%", thickness=0.5, color=colors.HexColor('#e2e8f0'), spaceBefore=2, spaceAfter=2))
-
-    # Education
-    story.append(Paragraph("EDUCATION", heading_style))
-    story.append(Paragraph("<b>Bachelor of Technology (B.Tech) in Computer Science & Engineering (AI & ML)</b>", body_style))
-    story.append(Paragraph("Sri Venkateswara Engineering College, Tirupati, India &nbsp;|&nbsp; Graduation: 2025 &nbsp;|&nbsp; CGPA: <b>8.2 / 10</b>", contact_style))
-    story.append(Spacer(1, 3))
-
-    # Honors
-    story.append(Paragraph("CERTIFICATIONS & KEY HONORS", heading_style))
-    story.append(Paragraph("• <b>NPTEL National Certification:</b> Fundamentals of Cloud, Edge, IoT & ML — <b>Top 5% National Rank</b>", bullet_style))
-    story.append(Paragraph("• <b>Algorithmic Practice:</b> Active problem-solving in Java & Python with structured solutions in public <i>neetcode-submissions</i> repository.", bullet_style))
-
+def create_pdf(path):
+    style=lambda name,**kwargs: ParagraphStyle(name,fontName="Helvetica",fontSize=10,leading=12.3,textColor=colors.HexColor("#1E293B"),**kwargs)
+    styles={
+        "name": ParagraphStyle("name",fontName="Helvetica-Bold",fontSize=18,leading=20,alignment=1,textColor=colors.HexColor("#0F172A")),
+        "role": ParagraphStyle("role",fontName="Helvetica-Bold",fontSize=11,leading=13,alignment=1),
+        "contact": ParagraphStyle("contact",fontName="Helvetica",fontSize=9,leading=11,alignment=1,textColor=colors.HexColor("#475569")),
+        "section": ParagraphStyle("section",fontName="Helvetica-Bold",fontSize=10.5,leading=12.5,spaceBefore=5,spaceAfter=2,textColor=colors.HexColor("#0F172A"),keepWithNext=True),
+        "body":style("body",spaceAfter=1),
+        "project":ParagraphStyle("project",fontName="Helvetica-Bold",fontSize=10,leading=12,spaceBefore=3,keepWithNext=True,textColor=colors.HexColor("#0F172A")),
+        "tech":ParagraphStyle("tech",fontName="Helvetica-Oblique",fontSize=9.5,leading=11.5,textColor=colors.HexColor("#475569"),keepWithNext=True),
+        "bullet":style("bullet",leftIndent=9,firstLineIndent=-9,spaceAfter=1)
+    }
+    story=[]
+    def add(text,kind="body"): story.append(Paragraph(text,styles[kind]))
+    def href(label,url): return f'<link href="{escape(url)}" color="#225c82"><u>{escape(label)}</u></link>'
+    def section(title): add(escape(title.upper()),"section")
+    add(NAME,"name"); add(escape(ROLE),"role"); add(escape(CONTACT),"contact")
+    add("  /  ".join(href(label,url) for label,url in LINKS),"contact")
+    section("Professional Summary"); add(escape(SUMMARY))
+    section("Technical Skills")
+    for label,value in SKILLS: add(f"<b>{escape(label)}:</b> {escape(value)}")
+    section("Selected Projects")
+    for title,url,stack,bullets in PROJECTS:
+        link=href("GitHub",url)
+        if "Whatbytes" in title: link+=" / "+href("Live demo","https://whatbytes-assignment-dusky.vercel.app/")
+        add(escape(title)+"  "+link,"project"); add(escape(stack),"tech")
+        for b in bullets: add("• "+escape(b),"bullet")
+    section("Internship Experience")
+    for title,date,desc in INTERNSHIPS: add(f"<b>{escape(title)} ({escape(date)}):</b> {escape(desc)}")
+    section("Open-Source Contribution"); add(escape(OSS))
+    section("Education & Certifications"); add(escape(EDUCATION)); add(escape(CERTS))
+    doc=SimpleDocTemplate(str(path),pagesize=letter,leftMargin=39.6,rightMargin=39.6,topMargin=27,bottomMargin=27,title=NAME+" — "+ROLE,author="Boya Ajay Varma")
     doc.build(story)
-    print(f"PDF created: {filename}")
 
 if __name__ == "__main__":
-    base_dir = os.path.dirname(os.path.abspath(__file__))
-    docx_path = os.path.join(base_dir, "Boya_Ajay_Varma_Resume.docx")
-    pdf_path_public = os.path.join(base_dir, "public", "resume.pdf")
-    pdf_path_root = os.path.join(base_dir, "Boya_Ajay_Varma_Resume.pdf")
-    
-    os.makedirs(os.path.join(base_dir, "public"), exist_ok=True)
-    create_docx(docx_path)
-    create_pdf(pdf_path_public)
-    create_pdf(pdf_path_root)
-    print("All resume deliverables successfully generated!")
+    base=Path(__file__).resolve().parent
+    (base/"public").mkdir(exist_ok=True)
+    create_docx(base/"Boya_Ajay_Varma_Resume.docx")
+    create_pdf(base/"Boya_Ajay_Varma_Resume.pdf")
+    copyfile(base/"Boya_Ajay_Varma_Resume.pdf",base/"public/resume.pdf")
